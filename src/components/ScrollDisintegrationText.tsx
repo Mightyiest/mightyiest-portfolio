@@ -11,16 +11,6 @@ interface CharMeta {
   delay: number;
 }
 
-interface DustParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  alpha: number;
-  decay: number;
-}
-
 interface ScrollDisintegrationTextProps {
   text: string;
   className?: string;
@@ -42,7 +32,6 @@ export const ScrollDisintegrationText: React.FC<ScrollDisintegrationTextProps> =
 }) => {
   const { reducedMotion } = useLenis();
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const charRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const words = useMemo(() => {
@@ -69,26 +58,7 @@ export const ScrollDisintegrationText: React.FC<ScrollDisintegrationTextProps> =
     if (reducedMotion) return;
 
     const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const particles: DustParticle[] = [];
-    const isMobile = window.innerWidth < 768;
-    const maxParticles = isMobile ? 26 : 58;
-
-    const resizeCanvas = () => {
-      const rect = container.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      if (ctx) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-    };
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    if (!container) return;
 
     let rafId = 0;
     let isNearViewport = true;
@@ -139,8 +109,8 @@ export const ScrollDisintegrationText: React.FC<ScrollDisintegrationTextProps> =
         );
         if (local <= 0.004) {
           if (!wasCrisp[i]) {
-            span.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
-            span.style.filter = 'blur(0px)';
+            span.style.transform = 'none';
+            span.style.filter = 'none';
             span.style.opacity = '1';
             wasCrisp[i] = true;
           }
@@ -158,46 +128,8 @@ export const ScrollDisintegrationText: React.FC<ScrollDisintegrationTextProps> =
         }
       }
 
-      // Wispy silver ash particles proportional to active disintegration
-      if (ctx) {
-        ctx.clearRect(0, 0, rect.width, rect.height);
-
-        if (intensity > 0.08 && intensity < 0.96 && particles.length < maxParticles) {
-          const spawnCount = isMobile ? 1 : 2;
-          for (let s = 0; s < spawnCount; s++) {
-            if (Math.random() < intensity * 0.7) {
-              particles.push({
-                x: Math.random() * rect.width,
-                y: Math.random() * rect.height,
-                vx: (Math.random() - 0.5) * 1.4,
-                vy: (verticalDir <= 0 ? -1 : 0.6) * (0.3 + Math.random() * 1.1),
-                size: 0.8 + Math.random() * 1.6,
-                alpha: 0.25 + Math.random() * 0.45 * intensity,
-                decay: 0.012 + Math.random() * 0.018,
-              });
-            }
-          }
-        }
-
-        for (let p = particles.length - 1; p >= 0; p--) {
-          const pt = particles[p];
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          pt.alpha -= pt.decay;
-          if (pt.alpha <= 0) {
-            particles.splice(p, 1);
-            continue;
-          }
-          ctx.fillStyle = `rgba(242, 242, 245, ${pt.alpha.toFixed(3)})`;
-          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
-        }
-      }
-
       const recentlyScrolled = performance.now() - lastScrollTime < 180;
-      if (
-        isNearViewport &&
-        (intensity > 0.004 || particles.length > 0 || recentlyScrolled)
-      ) {
+      if (isNearViewport && (intensity > 0.004 || recentlyScrolled)) {
         rafId = requestAnimationFrame(renderLoop);
       }
     };
@@ -213,13 +145,7 @@ export const ScrollDisintegrationText: React.FC<ScrollDisintegrationTextProps> =
       startLoop();
     };
 
-    const onResize = () => {
-      resizeCanvas();
-      startLoop();
-    };
-
-    window.removeEventListener('resize', resizeCanvas);
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', startLoop, { passive: true });
     const unsubscribeScroll = subscribeGlobalScroll(onScroll);
 
     const observer = new IntersectionObserver(
@@ -244,19 +170,14 @@ export const ScrollDisintegrationText: React.FC<ScrollDisintegrationTextProps> =
       observer.disconnect();
       unsubscribeScroll();
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', startLoop);
     };
   }, [reducedMotion, words]);
 
   let runningIdx = 0;
 
   return (
-    <div ref={containerRef} className="relative overflow-visible">
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-8 -inset-y-6 h-[calc(100%+3rem)] w-[calc(100%+4rem)]"
-      />
+    <div ref={containerRef} className="relative isolate overflow-visible">
       <Tag
         className={`relative z-10 flex flex-wrap ${
           align === 'center' ? 'justify-center text-center' : 'justify-start text-left'
