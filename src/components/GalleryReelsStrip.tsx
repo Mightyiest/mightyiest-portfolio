@@ -427,10 +427,7 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
       </div>
 
       {genaiTotal > 0 && (
-        <ScrollFocusBlock
-          strength="liquid"
-          className="mt-6 border border-white/15 bg-[#040404]"
-        >
+        <div className="mt-6 border border-white/15 bg-[#040404]">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/10 bg-[#070707] px-4 py-2.5 font-mono text-[10px] tracking-[0.22em] uppercase">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-[#D4D4D8]">GENAI COMMERCIAL &amp; AI PRODUCTION</span>
@@ -444,7 +441,10 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 border-b border-white/12 lg:grid-cols-12">
+          <ScrollFocusBlock
+            strength="liquid"
+            className="grid grid-cols-1 border-b border-white/12 lg:grid-cols-12"
+          >
             {leadKeynote && (
               <div className="border-b border-white/12 lg:col-span-7 lg:border-r lg:border-b-0">
                 <button
@@ -541,10 +541,13 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollFocusBlock>
 
           {genaiCommercials.length > 0 && (
-            <div className="border-b border-white/12">
+            <ScrollFocusBlock
+              strength="liquid"
+              className="border-b border-white/12"
+            >
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/10 bg-[#060606] px-4 py-2 font-mono text-[9px] tracking-[0.22em] uppercase">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="text-[#B8B8BE]">
@@ -569,13 +572,15 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
                   />
                 ))}
               </div>
-            </div>
+            </ScrollFocusBlock>
           )}
 
           {genaiShorts.length > 0 && (
-            <ReviveGenAiSeriesCard episodes={genaiShorts} onOpenReel={onOpenReel} />
+            <ScrollFocusBlock strength="liquid">
+              <ReviveGenAiSeriesCard episodes={genaiShorts} onOpenReel={onOpenReel} />
+            </ScrollFocusBlock>
           )}
-        </ScrollFocusBlock>
+        </div>
       )}
     </div>
   );

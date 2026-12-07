@@ -62,7 +62,7 @@ function runFocusTick() {
   if (subscribers.size === 0) return;
 
   const vh = window.innerHeight || 900;
-  const fastFling = Math.abs(getGlobalScrollVelocity()) > 45;
+  const fastFling = Math.abs(getGlobalScrollVelocity()) > 120;
 
   // Batch all layout reads for visible subscribers before DOM style mutations
   const measurements: Array<{
@@ -94,11 +94,19 @@ function runFocusTick() {
     let rawIntensity = 0;
     let dir = 0;
 
-    // Keep tall elements sharp while their body covers the vertical viewport center
-    const tallCoversCenter =
-      height > vh * 0.78 && top < vh * 0.45 && bottom > vh * 0.55;
-
-    if (!tallCoversCenter) {
+    // Continuous edge-based focus ramp for tall elements so they morph cleanly in/out
+    if (height > vh * 0.62) {
+      const enterThreshold = vh * 0.46;
+      const exitThreshold = vh * 0.54;
+      const rampSpan = vh * 0.46;
+      if (top > enterThreshold) {
+        rawIntensity = Math.min(1, (top - enterThreshold) / rampSpan);
+        dir = 1;
+      } else if (bottom < exitThreshold) {
+        rawIntensity = Math.min(1, (exitThreshold - bottom) / rampSpan);
+        dir = -1;
+      }
+    } else {
       const centerRatio = (top + height * 0.5) / vh;
       if (centerRatio < 0.26) {
         rawIntensity = Math.min(1, (0.26 - centerRatio) / 0.34);
