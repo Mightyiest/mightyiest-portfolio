@@ -1,32 +1,59 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Film, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Film, X } from 'lucide-react';
 import type { MotionReel } from '../data/reels';
 import { useScrollLock } from '../hooks/useScrollLock';
 
 interface VideoReelModalProps {
   reel: MotionReel | null;
+  seriesReels?: MotionReel[];
+  onSelectReel?: (reelId: string) => void;
   onClose: () => void;
 }
 
 export const VideoReelModal: React.FC<VideoReelModalProps> = ({
   reel,
+  seriesReels,
+  onSelectReel,
   onClose,
 }) => {
   useScrollLock(Boolean(reel));
+
+  const hasSeries = Boolean(seriesReels && seriesReels.length > 1 && onSelectReel);
+  const currentIdx =
+    hasSeries && reel && seriesReels
+      ? seriesReels.findIndex((item) => item.id === reel.id)
+      : -1;
+
+  const goPrev = useCallback(() => {
+    if (!hasSeries || !seriesReels || currentIdx < 0 || !onSelectReel) return;
+    const prevIdx = (currentIdx - 1 + seriesReels.length) % seriesReels.length;
+    onSelectReel(seriesReels[prevIdx].id);
+  }, [hasSeries, seriesReels, currentIdx, onSelectReel]);
+
+  const goNext = useCallback(() => {
+    if (!hasSeries || !seriesReels || currentIdx < 0 || !onSelectReel) return;
+    const nextIdx = (currentIdx + 1) % seriesReels.length;
+    onSelectReel(seriesReels[nextIdx].id);
+  }, [hasSeries, seriesReels, currentIdx, onSelectReel]);
 
   useEffect(() => {
     if (!reel) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
+      } else if (e.key === 'ArrowLeft') {
+        goPrev();
+      } else if (e.key === 'ArrowRight') {
+        goNext();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [reel, onClose]);
+  }, [reel, onClose, goPrev, goNext]);
 
   const isVertical = reel?.aspect === '9:16';
+  const isEpisodeSeries = reel?.category === 'GENAI SHORTS';
 
   return (
     <AnimatePresence>
@@ -57,6 +84,16 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
               <span className="text-white">{reel.title}</span>
               <span className="text-white/25">·</span>
               <span className="text-[#8E8E93]">{reel.category}</span>
+              {hasSeries && seriesReels && currentIdx >= 0 && (
+                <>
+                  <span className="text-white/25">·</span>
+                  <span className="border border-white/20 bg-black px-2 py-0.5 text-white tabular-nums">
+                    {isEpisodeSeries ? 'EP ' : ''}
+                    {String(currentIdx + 1).padStart(2, '0')} OF{' '}
+                    {String(seriesReels.length).padStart(2, '0')}
+                  </span>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -87,7 +124,36 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
           </div>
 
           {/* Center Aspect-Adaptive Stage */}
-          <div className="flex flex-1 items-center justify-center px-4 py-6 md:px-10 md:py-8">
+          <div className="relative flex flex-1 items-center justify-center px-4 py-6 md:px-14 md:py-8">
+            {hasSeries && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPrev();
+                  }}
+                  aria-label="Previous cut in series"
+                  data-cursor="PREV"
+                  className="absolute left-3 z-20 flex h-11 w-11 items-center justify-center border border-white/15 bg-black/80 text-white/80 backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-black md:left-6"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goNext();
+                  }}
+                  aria-label="Next cut in series"
+                  data-cursor="NEXT"
+                  className="absolute right-3 z-20 flex h-11 w-11 items-center justify-center border border-white/15 bg-black/80 text-white/80 backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-black md:right-6"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
             <motion.div
               initial={{ opacity: 0, scale: 0.985 }}
               animate={{
@@ -103,12 +169,13 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
               onClick={(e) => e.stopPropagation()}
               className={`corner-brackets relative overflow-hidden border border-white/15 bg-[#040404] ${
                 isVertical
-                  ? 'mx-auto aspect-[9/16] h-[68vh] max-h-[75vh] w-auto max-w-[calc(100vw-2rem)] sm:h-[75vh]'
+                  ? 'mx-auto aspect-[9/16] h-[64vh] max-h-[72vh] w-auto max-w-[calc(100vw-2rem)] sm:h-[70vh]'
                   : 'aspect-video w-full max-w-5xl'
               }`}
             >
               {reel.sourceType === 'youtube' && reel.embedUrl && (
                 <iframe
+                  key={reel.id}
                   src={reel.embedUrl}
                   title={reel.title}
                   className="h-full w-full border-0 bg-black"
@@ -119,6 +186,7 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
 
               {reel.sourceType === 'gdrive' && reel.embedUrl && (
                 <iframe
+                  key={reel.id}
                   src={reel.embedUrl}
                   title={reel.title}
                   className="h-full w-full border-0 bg-black"
@@ -129,6 +197,7 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
 
               {reel.sourceType === 'video' && reel.embedUrl && (
                 <video
+                  key={reel.id}
                   src={reel.embedUrl}
                   poster={reel.poster?.sources.w960}
                   controls
@@ -206,6 +275,42 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
                 </span>
               </div>
             </div>
+
+            {hasSeries && seriesReels && onSelectReel && (
+              <div className="mx-auto mt-3 flex max-w-5xl items-center gap-2 overflow-x-auto border-t border-white/10 pt-3">
+                {seriesReels.map((item, idx) => {
+                  const isCurrent = item.id === reel.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onSelectReel(item.id)}
+                      data-cursor="PLAY"
+                      className={`flex shrink-0 items-center gap-2 border px-2 py-1 text-left transition-colors ${
+                        isCurrent
+                          ? 'border-white bg-white/12 text-white'
+                          : 'border-white/15 bg-black text-[#8E8E93] hover:border-white/45 hover:text-white'
+                      }`}
+                    >
+                      {item.poster && (
+                        <img
+                          src={item.poster.sources.w480}
+                          alt=""
+                          className="h-7 w-7 shrink-0 object-cover"
+                        />
+                      )}
+                      <span className="font-mono text-[9px] tracking-[0.18em] uppercase tabular-nums">
+                        {isEpisodeSeries ? 'EP ' : ''}
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="max-w-[160px] truncate font-serif text-[10px] tracking-[0.06em] uppercase">
+                        {item.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </motion.div>
       )}

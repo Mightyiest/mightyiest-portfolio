@@ -84,11 +84,11 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
               {stack.title}
             </h3>
 
-            <p className="mt-1 font-serif text-sm italic text-[#A6A6AB]">
+            <p className="mt-1 truncate font-serif text-sm italic text-[#A6A6AB]">
               {hovered ? activePlate.title : stack.subtitle}
             </p>
 
-            <p className="mt-4 line-clamp-3 font-sans text-[15px] leading-[1.5] text-[#8E8E93]">
+            <p className="mt-4 line-clamp-3 min-h-[4.5em] font-sans text-[15px] leading-[1.5] text-[#8E8E93]">
               {activePlate.statement}
             </p>
 
@@ -122,13 +122,13 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
                   data-cursor="VIEW"
                   className="group/card border border-white/15 bg-black p-2 text-left transition-colors hover:border-white/50"
                 >
-                  <div className="aspect-[3/4] w-full overflow-hidden bg-[#060606]">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#060606]">
                     <img
                       src={plate.media.sources.w480}
                       alt={plate.title}
                       loading={priority && idx < 2 ? 'eager' : 'lazy'}
                       decoding="async"
-                      className={`h-full w-full ${
+                      className={`absolute inset-0 h-full w-full ${
                         plate.isTransparent ? 'object-contain p-2' : 'object-cover'
                       } ${
                         shouldBloomColor(plate)
@@ -195,7 +195,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
                           : 'border-white/20 shadow-[0_10px_28px_rgba(0,0,0,0.85)]'
                       }`}
                     >
-                      <div className="aspect-[3/4] w-full overflow-hidden bg-[#060606]">
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#060606]">
                         <img
                           src={plate.media.sources.w480}
                           srcSet={buildPlateSrcSet(plate.media.sources)}
@@ -203,7 +203,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
                           alt={plate.title}
                           loading={priority && idx < 3 ? 'eager' : 'lazy'}
                           decoding="async"
-                          className={`h-full w-full transition-[filter,transform] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+                          className={`absolute inset-0 h-full w-full transition-[filter,transform] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
                             plate.isTransparent || plate.fitContain
                               ? 'object-contain p-2'
                               : 'object-cover'
@@ -272,7 +272,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
               alt={plate.title}
               loading={priority ? 'eager' : 'lazy'}
               decoding="async"
-              className={`h-full w-full transition-[transform,filter] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.03] ${
+              className={`absolute inset-0 h-full w-full transition-[transform,filter] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.03] ${
                 plate.isTransparent || plate.fitContain
                   ? 'object-contain p-4 sm:p-8'
                   : 'object-cover object-top'
@@ -334,7 +334,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
           aria-label={`Inspect ${plate.title}`}
           className="block w-full text-left focus:outline-none"
         >
-          <div className="aspect-square w-full overflow-hidden border border-white/10 bg-[#040404] transition-colors duration-500 group-hover:border-white/35">
+          <div className="relative aspect-square w-full overflow-hidden border border-white/10 bg-[#040404] transition-colors duration-500 group-hover:border-white/35">
             <img
               src={plate.media.sources.w480}
               srcSet={buildPlateSrcSet(plate.media.sources)}
@@ -342,7 +342,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
               alt={plate.title}
               loading={priority ? 'eager' : 'lazy'}
               decoding="async"
-              className={`h-full w-full transition-[transform,filter] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-105 ${
+              className={`absolute inset-0 h-full w-full transition-[transform,filter] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-105 ${
                 plate.isTransparent || plate.fitContain
                   ? 'object-contain p-3'
                   : 'object-cover object-top'
@@ -413,7 +413,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
     >
       {/* Interactive Splayed Card Stage */}
       <div
-        className={`relative w-full ${isSheet ? 'aspect-square' : ''}`}
+        className={`relative w-full shrink-0 ${isSheet ? 'aspect-square' : ''}`}
         style={isSheet ? undefined : { aspectRatio: String(specimenRatio) }}
       >
         {/* Backing Preview Cards (stacked edges at rest, splayed fan on hover) */}
@@ -441,7 +441,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
                 aria-hidden="true"
                 loading="lazy"
                 decoding="async"
-                className={`h-full w-full ${
+                className={`absolute inset-0 h-full w-full ${
                   rearPlate.isTransparent || rearPlate.fitContain
                     ? 'object-contain p-3'
                     : 'object-cover object-top'
@@ -465,7 +465,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
           }}
           data-cursor="VIEW"
           aria-label={`Inspect ${stack.title}: ${activePlate.title} (${safeIndex + 1} of ${stack.plates.length})`}
-          className={`relative z-10 block h-full w-full overflow-hidden border bg-[#050505] text-left transition-[border-color,transform] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none ${
+          className={`absolute inset-0 z-10 block h-full w-full overflow-hidden border bg-[#050505] text-left transition-[border-color,transform] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none ${
             !isSheet ? 'corner-brackets' : ''
           } ${hovered ? 'border-white/55' : 'border-white/15'}`}
         >
@@ -484,7 +484,7 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
             alt={activePlate.title}
             loading={priority ? 'eager' : 'lazy'}
             decoding="async"
-            className={`h-full w-full transition-[transform,filter] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+            className={`absolute inset-0 h-full w-full transition-[transform,filter] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] ${
               hovered && !reducedMotion ? 'scale-[1.03]' : 'scale-100'
             } ${
               activePlate.isTransparent || activePlate.fitContain
@@ -556,14 +556,15 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
                     setActiveIndex(idx);
                     preloadHighRes(samplePlate);
                   }}
+                  data-cursor="VIEW"
                   aria-label={`Preview ${samplePlate.title}`}
-                  className="group/tick py-1 focus:outline-none"
+                  className="group/tick py-2.5 focus:outline-none"
                 >
                   <span
-                    className={`block h-[2px] w-full transition-colors duration-200 ${
+                    className={`block w-full transition-colors duration-200 ${
                       isSelected
-                        ? 'bg-white'
-                        : 'bg-white/30 group-hover/tick:bg-white/75'
+                        ? 'h-[3px] bg-white'
+                        : 'h-[2px] bg-white/30 group-hover/tick:bg-white/75'
                     }`}
                   />
                 </button>
@@ -595,9 +596,9 @@ export const ProjectStackCard: React.FC<ProjectStackCardProps> = ({
         </div>
       ) : (
         <div className="mt-3.5 flex items-start justify-between gap-4 border-t border-white/10 pt-2.5">
-          <div className="font-serif leading-snug">
-            <p className="text-sm tracking-[0.09em] text-white uppercase">{stack.title}</p>
-            <p className="mt-0.5 text-xs italic text-[#7B7B82]">
+          <div className="min-w-0 font-serif leading-snug">
+            <p className="truncate text-sm tracking-[0.09em] text-white uppercase">{stack.title}</p>
+            <p className="mt-0.5 truncate text-xs italic text-[#7B7B82]">
               {hovered ? activePlate.title : stack.subtitle}
             </p>
           </div>

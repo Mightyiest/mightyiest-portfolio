@@ -150,6 +150,13 @@ const PortfolioShell: React.FC = () => {
     [activeProjectId]
   );
   const activeReel = useMemo(() => getReelById(activeReelId), [activeReelId]);
+  const activeReelSeries = useMemo(
+    () =>
+      activeReel
+        ? MOTION_REELS.filter((r) => r.category === activeReel.category)
+        : [],
+    [activeReel]
+  );
   const activeStack = useMemo(() => getStackById(activeStackId), [activeStackId]);
 
   const lightboxPlates = useMemo(() => {
@@ -279,6 +286,8 @@ const PortfolioShell: React.FC = () => {
         <Suspense fallback={null}>
           <VideoReelModal
             reel={activeReel}
+            seriesReels={activeReelSeries.length > 1 ? activeReelSeries : undefined}
+            onSelectReel={handleOpenReel}
             onClose={() => setActiveReelId(null)}
           />
         </Suspense>

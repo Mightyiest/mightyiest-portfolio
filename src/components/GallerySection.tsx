@@ -619,11 +619,11 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
               transition: 'transform 140ms cubic-bezier(0.19, 1, 0.22, 1)',
             }}
           >
-            <div className="aspect-[3/4] w-full overflow-hidden bg-black">
+            <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
               <img
                 src={hoveredPlate.media.sources.w480}
                 alt=""
-                className={`h-full w-full transition-[filter] duration-500 ${
+                className={`absolute inset-0 h-full w-full transition-[filter] duration-500 ${
                   hoveredPlate.isTransparent || hoveredPlate.fitContain
                     ? 'object-contain p-3'
                     : 'object-cover'

@@ -1,6 +1,7 @@
-import React from 'react';
-import { Play } from 'lucide-react';
+import React, { useState } from 'react';
+import { Layers, Play } from 'lucide-react';
 import type { MotionReel } from '../data/reels';
+import { useLenis } from '../hooks/useLenis';
 import { buildPlateSrcSet } from '../utils/plateMedia';
 import { ScrollFocusBlock } from './ScrollFocusBlock';
 
@@ -63,7 +64,7 @@ const ReelCell: React.FC<{
             alt={`${reel.title} reel preview`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover grayscale contrast-[1.06] transition-[filter,transform] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-105 group-hover:grayscale-0 group-hover:contrast-100"
+            className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.06] transition-[filter,transform] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-105 group-hover:grayscale-0 group-hover:contrast-100"
           />
         )}
 
@@ -85,6 +86,264 @@ const ReelCell: React.FC<{
   );
 };
 
+const SERIES_REAR_REST = [
+  'translate-x-0 -translate-y-1.5 scale-[0.96] opacity-55',
+  'translate-x-0 -translate-y-3 scale-[0.92] opacity-30',
+] as const;
+
+const SERIES_REAR_HOVER = [
+  '-translate-x-3 sm:-translate-x-4 -translate-y-2.5 scale-[0.95] -rotate-[4deg] opacity-90',
+  'translate-x-3 sm:translate-x-4 -translate-y-2.5 scale-[0.95] rotate-[4deg] opacity-90',
+] as const;
+
+const ReviveGenAiSeriesCard: React.FC<{
+  episodes: MotionReel[];
+  onOpenReel?: (reelId: string) => void;
+}> = ({ episodes, onOpenReel }) => {
+  const { reducedMotion } = useLenis();
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [hovered, setHovered] = useState(false);
+
+  const safeIdx = Math.min(activeIdx, Math.max(0, episodes.length - 1));
+  const activeEpisode = episodes[safeIdx] ?? episodes[0];
+  if (!activeEpisode) return null;
+
+  const rearEpisodes = [1, 2]
+    .filter((offset) => episodes.length > offset)
+    .map((offset) => ({
+      episode: episodes[(safeIdx + offset) % episodes.length],
+      offset: offset - 1,
+    }));
+
+  const formatTopic = (subtitle: string) =>
+    subtitle.replace(/^Character-Locked GenAI Short\s*·\s*/i, '');
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="group/series"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/10 bg-[#060606] px-4 py-2 font-mono text-[9px] tracking-[0.22em] uppercase">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[#B8B8BE]">
+            REVIVE DENTAL // CHARACTER-LOCKED AI SHORTS
+          </span>
+          <span className="text-[#7B7B82]">
+            STITCHED, ENHANCED &amp; DIRECTED · ADOBE AFTER EFFECTS &amp; PREMIERE PRO 2027
+          </span>
+        </div>
+        <span className="text-[#7B7B82] tabular-nums">
+          01 PROJECT · {String(episodes.length).padStart(2, '0')} EPISODES
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 bg-black lg:grid-cols-12">
+        {/* Left: Locked-Ratio Stacked Episode Deck */}
+        <div className="flex items-center justify-center border-b border-white/12 p-5 sm:p-6 lg:col-span-4 lg:border-r lg:border-b-0">
+          <div className="w-full max-w-[270px]">
+            <div className="relative aspect-[3/4] w-full shrink-0">
+              {rearEpisodes.map(({ episode, offset }) => {
+                const fanClass =
+                  hovered && !reducedMotion
+                    ? SERIES_REAR_HOVER[offset] ?? SERIES_REAR_HOVER[1]
+                    : SERIES_REAR_REST[offset] ?? SERIES_REAR_REST[1];
+                return (
+                  <button
+                    key={episode.id}
+                    type="button"
+                    tabIndex={hovered ? 0 : -1}
+                    onClick={() => onOpenReel?.(episode.id)}
+                    data-cursor="PLAY"
+                    aria-label={`Play ${episode.title}`}
+                    className={`absolute inset-0 overflow-hidden border border-white/20 bg-[#070707] shadow-[0_12px_30px_rgba(0,0,0,0.85)] transition-[transform,opacity,border-color] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none ${fanClass}`}
+                    style={{ zIndex: 2 - offset }}
+                  >
+                    {episode.poster && (
+                      <img
+                        src={episode.poster.sources.w480}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover object-top grayscale contrast-[1.06]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => onOpenReel?.(activeEpisode.id)}
+                data-cursor="PLAY"
+                aria-label={`Play Episode ${safeIdx + 1}: ${activeEpisode.title}`}
+                className={`absolute inset-0 z-10 block h-full w-full overflow-hidden border bg-[#050505] text-left transition-colors duration-500 focus:outline-none ${
+                  hovered ? 'border-white/55' : 'border-white/15'
+                }`}
+              >
+                {activeEpisode.poster && (
+                  <img
+                    src={activeEpisode.poster.sources.w480}
+                    srcSet={buildPlateSrcSet(activeEpisode.poster.sources, true)}
+                    sizes="(max-width: 1024px) 270px, 270px"
+                    alt={`${activeEpisode.title} preview`}
+                    loading="lazy"
+                    decoding="async"
+                    className={`absolute inset-0 h-full w-full object-cover object-top transition-[filter,transform] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+                      hovered && !reducedMotion
+                        ? 'scale-[1.03] grayscale-0 contrast-100'
+                        : 'grayscale contrast-[1.06]'
+                    }`}
+                  />
+                )}
+              </button>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 border border-white/30 bg-black/88 px-2 py-0.5 font-mono text-[9px] tracking-[0.2em] text-white uppercase backdrop-blur-sm"
+              >
+                <Layers className="h-2.5 w-2.5 text-[#A6A6AB]" />
+                <span className="tabular-nums">
+                  EP {String(safeIdx + 1).padStart(2, '0')} /{' '}
+                  {String(episodes.length).padStart(2, '0')}
+                </span>
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 bottom-9 z-20 flex items-center gap-1 border border-white/30 bg-black/85 px-2 py-1 font-mono text-[9px] tracking-[0.2em] text-white uppercase transition-colors group-hover/series:border-white group-hover/series:bg-white group-hover/series:text-black"
+              >
+                <Play className="h-2.5 w-2.5 fill-current" />
+                <span>PLAY</span>
+              </span>
+
+              {/* Scrub Ticks */}
+              <div className="absolute right-0 bottom-0 left-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-2.5 pt-4 pb-1.5">
+                <div
+                  className="grid gap-1"
+                  style={{
+                    gridTemplateColumns: `repeat(${episodes.length}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {episodes.map((episode, idx) => {
+                    const isSelected = idx === safeIdx;
+                    return (
+                      <button
+                        key={episode.id}
+                        type="button"
+                        onMouseEnter={() => setActiveIdx(idx)}
+                        onFocus={() => setActiveIdx(idx)}
+                        onClick={() => onOpenReel?.(episode.id)}
+                        data-cursor="PLAY"
+                        aria-label={`Select Episode ${idx + 1}: ${episode.title}`}
+                        className="group/tick py-2 focus:outline-none"
+                      >
+                        <span
+                          className={`block w-full transition-colors duration-200 ${
+                            isSelected
+                              ? 'h-[3px] bg-white'
+                              : 'h-[2px] bg-white/30 group-hover/tick:bg-white/75'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Unified 5-Episode Project Index */}
+        <div className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-8">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.22em] text-[#7B7B82] uppercase">
+              <span>CHARACTER-LOCKED GENAI SERIES · 9:16 VERTICAL · 2026</span>
+              <span className="text-[#A6A6AB]">REVIVE DENTAL (US)</span>
+            </div>
+
+            <h4 className="mt-2 font-serif text-lg tracking-[0.07em] text-white uppercase sm:text-xl">
+              REVIVE DENTAL // AI SHORTS CAMPAIGN
+            </h4>
+
+            <p className="mt-1.5 line-clamp-2 min-h-[2.6rem] font-sans text-xs leading-relaxed text-[#A6A6AB]">
+              {activeEpisode.description}
+            </p>
+          </div>
+
+          <div className="mt-4 divide-y divide-white/10 border-y border-white/12">
+            {episodes.map((episode, idx) => {
+              const isSelected = idx === safeIdx;
+              return (
+                <button
+                  key={episode.id}
+                  type="button"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onFocus={() => setActiveIdx(idx)}
+                  onClick={() => onOpenReel?.(episode.id)}
+                  data-cursor="PLAY"
+                  className={`group/ep flex w-full items-center justify-between gap-3 px-2.5 py-2.5 text-left transition-colors focus:outline-none ${
+                    isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
+                  }`}
+                >
+                  <div className="flex min-w-0 flex-1 items-baseline gap-3">
+                    <span
+                      className={`shrink-0 font-mono text-[10px] tracking-[0.2em] tabular-nums ${
+                        isSelected ? 'text-white' : 'text-[#626268]'
+                      }`}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`block truncate font-serif text-xs tracking-[0.07em] uppercase sm:text-[13px] ${
+                          isSelected ? 'text-white' : 'text-[#D4D4D8]'
+                        }`}
+                      >
+                        {episode.title}
+                      </span>
+                      <span className="block truncate font-serif text-[11px] italic text-[#8E8E93]">
+                        {formatTopic(episode.subtitle)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 border px-2 py-1 font-mono text-[9px] tracking-[0.2em] uppercase transition-colors ${
+                      isSelected
+                        ? 'border-white bg-white text-black'
+                        : 'border-white/20 bg-black text-[#A6A6AB] group-hover/ep:border-white/60 group-hover/ep:text-white'
+                    }`}
+                  >
+                    <Play className="h-2.5 w-2.5 fill-current" />
+                    <span className="hidden sm:inline">PLAY</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenReel?.(activeEpisode.id)}
+              data-cursor="PLAY"
+              className="inline-flex items-center gap-2 border border-white/30 bg-white px-4 py-2 font-mono text-[10px] tracking-[0.22em] text-black uppercase transition-colors hover:bg-transparent hover:text-white"
+            >
+              <Play className="h-3 w-3 fill-current" />
+              <span>PLAY EPISODE {String(safeIdx + 1).padStart(2, '0')}</span>
+            </button>
+            <span className="font-mono text-[9px] tracking-[0.18em] text-[#7B7B82] uppercase">
+              ANTIGRAVITY ASSET REGISTRY · AFTER EFFECTS &amp; PREMIERE PRO 2027
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /** Motion & GenAI Reels showcase strip above the archive filter bar. */
 export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
   reels,
@@ -101,6 +360,10 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
 
   const leadKeynote = genaiKeynote[0];
   const genaiTotal = genaiKeynote.length + genaiCommercials.length + genaiShorts.length;
+  const genaiProjectCount =
+    (genaiKeynote.length > 0 ? 1 : 0) +
+    (genaiCommercials.length > 0 ? 1 : 0) +
+    (genaiShorts.length > 0 ? 1 : 0);
 
   return (
     <div className="mt-10 border-t border-white/10 pt-6 text-left">
@@ -175,8 +438,9 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
                 STITCHED, ENHANCED &amp; DIRECTED · ADOBE AFTER EFFECTS &amp; PREMIERE PRO 2027
               </span>
             </div>
-            <span className="text-[#7B7B82]">
-              {String(genaiTotal).padStart(2, '0')} PLAYABLE CUTS
+            <span className="text-[#7B7B82] tabular-nums">
+              {String(genaiProjectCount).padStart(2, '0')} PROJECTS ·{' '}
+              {String(genaiTotal).padStart(2, '0')} CUTS
             </span>
           </div>
 
@@ -198,7 +462,7 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
                         alt={`${leadKeynote.title} reel preview`}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover grayscale contrast-[1.06] transition-[filter,transform] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100"
+                        className="absolute inset-0 h-full w-full object-cover grayscale contrast-[1.06] transition-[filter,transform] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100"
                       />
                     )}
                     <span className="absolute top-3 left-3 border border-white/20 bg-black/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.22em] text-[#D4D4D8] uppercase">
@@ -309,33 +573,7 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
           )}
 
           {genaiShorts.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between border-b border-white/10 bg-[#060606] px-4 py-2 font-mono text-[9px] tracking-[0.22em] uppercase">
-                <span className="text-[#B8B8BE]">
-                  REVIVE DENTAL // CHARACTER-LOCKED AI SHORTS
-                </span>
-                <span className="text-[#7B7B82]">
-                  {String(genaiShorts.length).padStart(2, '0')} CUTS
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-px bg-white/12 sm:grid-cols-3 lg:grid-cols-5">
-                {genaiShorts.map((reel, idx) => {
-                  const isTail = genaiShorts.length === 5 && idx === 4;
-                  return (
-                    <ReelCell
-                      key={reel.id}
-                      reel={reel}
-                      onOpenReel={onOpenReel}
-                      className={isTail ? 'col-span-2 sm:col-span-2 lg:col-span-1' : ''}
-                      aspectClass={
-                        isTail ? 'aspect-[16/10] sm:aspect-[3/2] lg:aspect-[3/4]' : 'aspect-[3/4]'
-                      }
-                      sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 20vw"
-                    />
-                  );
-                })}
-              </div>
-            </div>
+            <ReviveGenAiSeriesCard episodes={genaiShorts} onOpenReel={onOpenReel} />
           )}
         </ScrollFocusBlock>
       )}
