@@ -1,0 +1,17 @@
+node_modules/
+dist/
+src/raw-assets/
+asset/
+*.ai
+*.pdf
+*.blend
+*.blend1
+*.tga
+*.psd
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
