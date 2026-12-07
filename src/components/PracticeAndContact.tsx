@@ -2,9 +2,12 @@ import React from 'react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { PORTRAIT_MEDIA } from '../data/gallery';
 import { useLenis } from '../hooks/useLenis';
+import { resolvePublicAsset } from '../utils/publicAsset';
 import { InquiryForm } from './InquiryForm';
 import { ScrollDisintegrationText } from './ScrollDisintegrationText';
 import { ScrollFocusBlock } from './ScrollFocusBlock';
+
+const RESUME_PDF_URL = resolvePublicAsset('/Neil-Albert-Germio-Resume-2026.pdf');
 
 const CHRONOLOGY = [
   {
@@ -93,6 +96,18 @@ export const PracticeAndContact: React.FC = () => {
               into working desktop utilities and web apps—when an idea is worth making, he designs
               it, directs it, and builds it.
             </ScrollFocusBlock>
+
+            <div className="mt-7">
+              <a
+                href={RESUME_PDF_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 border border-white/25 bg-black px-5 py-2.5 font-mono text-[10px] tracking-[0.22em] text-white uppercase transition-colors duration-300 hover:border-white hover:bg-white hover:text-black"
+              >
+                <span>VIEW RESUME (PDF)</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
 
           {/* Centered Chronology Ledger */}
@@ -153,6 +168,15 @@ export const PracticeAndContact: React.FC = () => {
               <InquiryForm />
 
               <div className="flex flex-wrap items-center justify-center gap-4 pt-1 font-mono text-[10px] tracking-[0.2em] text-[#8E8E93] uppercase sm:gap-6">
+                <a
+                  href={RESUME_PDF_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-white transition-colors hover:text-[#A6A6AB]"
+                >
+                  <span>RESUME (PDF)</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
                 <a
                   href="https://github.com/Mightyiest"
                   target="_blank"
