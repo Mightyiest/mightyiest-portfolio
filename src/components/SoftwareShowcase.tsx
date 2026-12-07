@@ -18,7 +18,7 @@ function getFolioGridClass(index: number, project: SoftwareProject): string {
   }
   if (index === 0) return 'lg:col-span-7';
   if (index === 1) return 'lg:col-span-5';
-  return 'lg:col-span-4';
+  return 'lg:col-span-6';
 }
 
 export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
@@ -51,9 +51,9 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
             strength="editorial"
             className="mx-auto mt-7 max-w-lg font-sans text-[17px] leading-[1.48] font-medium tracking-[0.01em] text-[#A6A6AB] md:text-[19px]"
           >
-            Native utilities, spatial audio companions, and offline media tools
-            shaped from concept to release through creative direction and
-            AI-assisted workflows.
+            Full-stack client web apps, native utilities, spatial audio companions,
+            and offline media tools shaped from concept to release through creative
+            direction and AI-assisted workflows.
           </ScrollFocusBlock>
         </div>
 
@@ -167,7 +167,7 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
                             ? '(max-width: 1024px) 100vw, 58vw'
                             : index === 1
                             ? '(max-width: 1024px) 100vw, 42vw'
-                            : '(max-width: 1024px) 100vw, 33vw'
+                            : '(max-width: 1024px) 100vw, 50vw'
                         }
                         width={project.media.width}
                         height={project.media.height}

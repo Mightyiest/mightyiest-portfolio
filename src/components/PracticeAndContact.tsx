@@ -12,6 +12,12 @@ const RESUME_PDF_URL = resolvePublicAsset('/Neil-Albert-Germio-Resume-2026.pdf')
 const CHRONOLOGY = [
   {
     year: '2026',
+    title: 'LUMINA DENTAL STUDIO // CLIENT-READY WEB PLATFORM',
+    notes:
+      'Designed and built a turnkey dental marketing site, 4-step booking engine, and 7-role clinic EHR/billing workstation with complete white-label client handoff instructions.',
+  },
+  {
+    year: '2026',
     title: 'AUTOCAPTION STUDIO & AI-ASSISTED TOOLING',
     notes:
       'Directed and built a local Faster-Whisper + HyperFrames/Remotion 4 motion rendering workflow with MCP automation through AI-assisted iteration.',

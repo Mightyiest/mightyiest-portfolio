@@ -76,10 +76,10 @@ const MENU_ITEMS: CurtainMenuItem[] = [
     target: '#engineering',
     fig: 'II · ENGINEERING',
     title: 'SHIPPED SOFTWARE',
-    subtitle: 'AutoCaption · TapTap · TrueHour · Daily Wisdom',
+    subtitle: 'Lumina Dental · AutoCaption · TapTap · TrueHour',
     circa: '2026',
     kind: 'image',
-    media: getMediaAsset('software-autocaption'),
+    media: getMediaAsset('software-lumina'),
     alignTop: true,
   },
   {

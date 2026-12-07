@@ -5,7 +5,7 @@ export interface SoftwareProject {
   folio: string;
   title: string;
   subtitle: string;
-  status: 'SHIPPED' | 'IN PRODUCTION';
+  status: 'SHIPPED' | 'CLIENT-READY' | 'IN PRODUCTION';
   circa: string;
   role: string;
   stack: string[];
@@ -26,8 +26,46 @@ export interface SoftwareProject {
 
 export const SOFTWARE_PROJECTS: SoftwareProject[] = [
   {
-    id: 'autocaption-studio',
+    id: 'lumina-dental-studio',
     folio: 'FOLIO 01',
+    title: 'LUMINA DENTAL STUDIO',
+    subtitle: 'Client-Ready Full-Stack Dental Platform & 7-Role Clinic Workstation',
+    status: 'CLIENT-READY',
+    circa: '2026',
+    role: 'Full-Stack Designer & AI-Assisted Builder',
+    stack: [
+      'Tailwind CSS',
+      'Vanilla JS',
+      'Netlify Functions',
+      'Supabase Postgres',
+      'Stripe',
+      'White-Label Docs',
+    ],
+    metrics: [
+      { label: 'WORKSTATIONS', value: '7 RBAC ROLES' },
+      { label: 'HANDOFF', value: 'CLIENT-READY DOCS' },
+      { label: 'SECURITY', value: 'STRICT CSP + PGSQL' },
+    ],
+    summary:
+      'Client-ready dental practice web platform and white-label clinic operations suite—combining a high-conversion marketing site, interactive smile comparisons, cost estimator, 4-step booking wizard, patient portal, and 7-role clinic EHR/billing workstation packaged with complete deployment and white-label rebranding instructions.',
+    problem:
+      'Boutique dental practices typically stitch together disconnected brochure templates, third-party booking widgets, and separate billing tools—creating fragmented patient experiences and costly custom agency rebuilds.',
+    architecture: [
+      'Public patient-facing site featuring filterable treatment catalogs, a macro before/after comparison slider, live insurance & FlexPay cost calculator, emergency triage modal, and Staff CMS-managed promos and reviews.',
+      'Seven server-enforced role workspaces (Patient, Front Desk 3-pane calendar, Nurse, Doctor with 32-tooth interactive odontogram, Billing Officer, Social Media CMS, and Admin) backed by Netlify Functions and Supabase PostgreSQL 15+.',
+      'Production security invariants including non-overlapping btree_gist appointment locking, integer-cent Stripe billing ledgers, short-lived signed clinical file URLs, strict CSP headers, and zero inline scripts.',
+      'Packaged as a turnkey private commercial template with step-by-step client setup instructions, ordered SQL migrations (001–010), WhatsApp/n8n concierge workflows, automated test suite, and an AI-agent white-label customization prompt.',
+    ],
+    outcome:
+      'Delivered a turnkey, client-ready clinical web platform with full operator and white-label handoff documentation ready for real clinic deployment.',
+    previewKind: 'image',
+    media: getMediaAsset('software-lumina'),
+    liveUrl: 'https://quiet-meadow-4827.netlify.app/',
+    liveLabel: 'LIVE DEMO',
+  },
+  {
+    id: 'autocaption-studio',
+    folio: 'FOLIO 02',
     title: 'AUTOCAPTION STUDIO',
     subtitle: 'Local Speech-to-Caption & 60fps Motion Render Pipeline',
     status: 'SHIPPED',
@@ -61,7 +99,7 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
   },
   {
     id: 'truehour',
-    folio: 'FOLIO 02',
+    folio: 'FOLIO 03',
     title: 'TRUEHOUR',
     subtitle: 'Offline-First Activity Ledger & Automated Client Billing',
     status: 'SHIPPED',
@@ -92,7 +130,7 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
   },
   {
     id: 'taptap',
-    folio: 'FOLIO 03',
+    folio: 'FOLIO 04',
     title: 'TAPTAP',
     subtitle: 'Low-Latency 3D Spatial Mechanical Keyboard Soundstage',
     status: 'SHIPPED',
@@ -123,7 +161,7 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
   },
   {
     id: 'vs-theme-maker',
-    folio: 'FOLIO 04',
+    folio: 'FOLIO 05',
     title: 'VS MD THEME MAKER',
     subtitle: 'Live Markdown CSS Variable & Workspace Theme Studio',
     status: 'SHIPPED',
@@ -152,7 +190,7 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
   },
   {
     id: 'daily-wisdom-wallpaper',
-    folio: 'FOLIO 05',
+    folio: 'FOLIO 06',
     title: 'DAILY WISDOM & VERSES',
     subtitle: 'Steam Wallpaper Engine Interactive Web Wallpaper',
     status: 'SHIPPED',

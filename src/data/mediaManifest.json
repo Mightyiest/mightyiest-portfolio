@@ -102,6 +102,17 @@
       "w1600": "/media/software-daily-wisdom-1600.webp"
     }
   },
+  "software-lumina": {
+    "width": 1006,
+    "height": 640,
+    "aspectRatio": 1.5719,
+    "lqip": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAQBACdASoYAA8APrVInkmnJCKhMAgA4BaJZQAD5RINhtWXgvJFujS4AAD+6FHzy79d1bEXQF2mEzDHdfthQ1nyzvVArxFjEnL/EmA1CfO/u7RZXZPt9r+jlEFYhgeEz1KV2CwBeue+mij4vTBqwQMwxTmCs7uEJz1SR/LIrRR41+2++q6w3JvrY4QEhCtfGPdt/87QxZoAAA==",
+    "sources": {
+      "w480": "/media/software-lumina-480.webp",
+      "w960": "/media/software-lumina-960.webp",
+      "w1600": "/media/software-lumina-1600.webp"
+    }
+  },
   "software-autocaption": {
     "width": 1024,
     "height": 575,
