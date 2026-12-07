@@ -172,8 +172,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/10sks2JZnNkvVr_tNqDEME9JTzte1Upcf/view?usp=sharing',
     poster: getMediaAsset('genai-pearl-keynote'),
     description:
-      'High-impact 3D animated clinical and financial stage presentation engineered to communicate diagnostic value, eliminate operatory friction, and drive trial sign-ups.',
-    tools: ['Antigravity IDE', 'Google Flow', 'Kling', 'ElevenLabs', 'After Effects'],
+      'High-impact 3D animated clinical and financial stage presentation engineered to communicate diagnostic value, eliminate operatory friction, and drive trial sign-ups—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Antigravity IDE',
+      'Google Flow',
+      'Kling',
+      'ElevenLabs',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -189,8 +196,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1lgpfTvQ2Q6AHaecCCfANByUtan8wwDEr/view?usp=sharing',
     poster: getMediaAsset('genai-roseluxe-01'),
     description:
-      'Resort lifestyle test draft produced with locked character styling, natural daylight grain, and AI-driven camera continuity.',
-    tools: ['Nano Banana 2.1', 'Omni 1.2 Google Flow', 'Google TTS', 'Antigravity IDE'],
+      'Resort lifestyle test draft produced with locked character styling, natural daylight grain, and AI-driven camera continuity—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Nano Banana 2.1',
+      'Omni 1.2 Google Flow',
+      'Google TTS',
+      'Antigravity IDE',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -206,8 +220,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1xgDIDjWdPcFByyJciwAOvmpqtsHPt45G/view?usp=sharing',
     poster: getMediaAsset('genai-roseluxe-02'),
     description:
-      'Botanical villa editorial commercial cut pairing serene motion cadence with voiceover-paced AI generation.',
-    tools: ['Nano Banana 2.1', 'Omni 1.2 Google Flow', 'Google TTS', 'Antigravity IDE'],
+      'Botanical villa editorial commercial cut pairing serene motion cadence with voiceover-paced AI generation—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Nano Banana 2.1',
+      'Omni 1.2 Google Flow',
+      'Google TTS',
+      'Antigravity IDE',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -223,8 +244,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/15OsQmKMg7Twms8qf12omUz-GypUgXuq7/view?usp=sharing',
     poster: getMediaAsset('genai-roseluxe-03'),
     description:
-      'High-contrast poolside commercial sequence balancing sunlight speculars, wardrobe lock, and smooth vertical pacing.',
-    tools: ['Nano Banana 2.1', 'Omni 1.2 Google Flow', 'Google TTS', 'Antigravity IDE'],
+      'High-contrast poolside commercial sequence balancing sunlight speculars, wardrobe lock, and vertical rhythm—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Nano Banana 2.1',
+      'Omni 1.2 Google Flow',
+      'Google TTS',
+      'Antigravity IDE',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -240,8 +268,16 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1_gesf8bJeVk-zqAby4ZNrPVAcjFf_O4c/view?usp=sharing',
     poster: getMediaAsset('genai-white-spots'),
     description:
-      'Consistent stylized character short produced through a Git-tracked Antigravity IDE asset registry: honey-brown lob character, vanity mirror opener, enamel macro cuts, and clinic consult.',
-    tools: ['Antigravity IDE', 'Google Flow', 'Adobe Firefly', 'Kling', 'ElevenLabs', 'After Effects'],
+      'Consistent stylized character short produced through a Git-tracked Antigravity IDE asset registry: honey-brown lob character, vanity mirror opener, enamel macro cuts, and clinic consult—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Antigravity IDE',
+      'Google Flow',
+      'Adobe Firefly',
+      'Kling',
+      'ElevenLabs',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -257,8 +293,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1KRF_qms83KwvfKROVoMfNUDrFHCE5Ozt/view?usp=sharing',
     poster: getMediaAsset('genai-bruxism'),
     description:
-      'Narrative AI commercial contrasting nocturnal jaw clenching and enamel micro-fractures with custom clinical nightguard protection.',
-    tools: ['Antigravity IDE', 'Google Flow', 'Kling', 'ElevenLabs', 'Premiere Pro'],
+      'Narrative AI commercial contrasting nocturnal jaw clenching and enamel micro-fractures with custom clinical nightguard protection—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Antigravity IDE',
+      'Google Flow',
+      'Kling',
+      'ElevenLabs',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -274,8 +317,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1_lIu3NFheizPGjVNaqG0oXTEtYUxHDbk/view?usp=sharing',
     poster: getMediaAsset('genai-snap-on-veneers'),
     description:
-      'High-retention social short debunking viral $19.99 snap-on veneers through anatomical tooth cross-sections and Revive Dental consultation staging.',
-    tools: ['Antigravity IDE', 'Google Flow', 'Adobe Firefly', 'Kling', 'After Effects'],
+      'High-retention social short debunking viral $19.99 snap-on veneers through anatomical tooth cross-sections and Revive Dental consultation staging—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Antigravity IDE',
+      'Google Flow',
+      'Adobe Firefly',
+      'Kling',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -291,8 +341,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1AKHHqdDjmPAwEklQ3fZnHs_GhKL-szOL/view?usp=sharing',
     poster: getMediaAsset('genai-turkey-teeth'),
     description:
-      'Clinical awareness reel pairing shaved-tooth macro comparisons with locked character continuity across operatory and clinic finale shots.',
-    tools: ['Antigravity IDE', 'Google Flow', 'Kling', 'ElevenLabs', 'After Effects'],
+      'Clinical awareness reel pairing shaved-tooth macro comparisons with locked character continuity across operatory and clinic finale shots—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Antigravity IDE',
+      'Google Flow',
+      'Kling',
+      'ElevenLabs',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {
@@ -308,8 +365,15 @@ export const MOTION_REELS: MotionReel[] = [
       'https://drive.google.com/file/d/1OK2CQY73EfTFlmeuQVGi8cFwes01_pK2/view?usp=sharing',
     poster: getMediaAsset('genai-cracked-tooth'),
     description:
-      'Dinner-table character narrative transitioning into translucent molar fracture cutaways, bite-test lighting, and radiograph diagnostics.',
-    tools: ['Antigravity IDE', 'Google Flow', 'Adobe Firefly', 'Kling', 'Premiere Pro'],
+      'Dinner-table character narrative transitioning into translucent molar fracture cutaways, bite-test lighting, and radiograph diagnostics—stitched, enhanced, and directed in Adobe After Effects & Premiere Pro 2027.',
+    tools: [
+      'Antigravity IDE',
+      'Google Flow',
+      'Adobe Firefly',
+      'Kling',
+      'Adobe After Effects 2027',
+      'Adobe Premiere Pro 2027',
+    ],
     circa: '2026',
   },
   {

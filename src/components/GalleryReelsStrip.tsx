@@ -17,7 +17,8 @@ const WORKFLOW_TOOL_TAGS = [
   'KLING',
   'ADOBE FIREFLY',
   'ELEVENLABS',
-  'AFTER EFFECTS',
+  'ADOBE AFTER EFFECTS 2027',
+  'ADOBE PREMIERE PRO 2027',
 ] as const;
 
 const ReelCell: React.FC<{
@@ -167,8 +168,13 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
           strength="liquid"
           className="mt-6 border border-white/15 bg-[#040404]"
         >
-          <div className="flex items-center justify-between border-b border-white/10 bg-[#070707] px-4 py-2.5 font-mono text-[10px] tracking-[0.22em] uppercase">
-            <span className="text-[#D4D4D8]">GENAI COMMERCIAL &amp; AI PRODUCTION</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/10 bg-[#070707] px-4 py-2.5 font-mono text-[10px] tracking-[0.22em] uppercase">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-[#D4D4D8]">GENAI COMMERCIAL &amp; AI PRODUCTION</span>
+              <span className="text-[9px] text-[#7B7B82]">
+                STITCHED, ENHANCED &amp; DIRECTED · ADOBE AFTER EFFECTS &amp; PREMIERE PRO 2027
+              </span>
+            </div>
             <span className="text-[#7B7B82]">
               {String(genaiTotal).padStart(2, '0')} PLAYABLE CUTS
             </span>
@@ -246,8 +252,12 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
                 <p className="mt-2.5 font-serif text-xs leading-relaxed text-[#8E8E93]">
                   Custom prompt-compiler and script-pacing helper skills drive
                   multi-model generation across Google Flow, Nano Banana 2.1,
-                  Omni 1.2, Kling, and Adobe Firefly prior to ElevenLabs voice
-                  sync and final finishing in After Effects and Premiere Pro.
+                  Omni 1.2, Kling, and Adobe Firefly, before every cut is{' '}
+                  <span className="text-[#D4D4D8]">
+                    stitched, enhanced, and directed in Adobe After Effects &amp;
+                    Premiere Pro 2027
+                  </span>{' '}
+                  with synchronized voiceover and editorial pacing.
                 </p>
               </div>
 
@@ -271,10 +281,15 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
 
           {genaiCommercials.length > 0 && (
             <div className="border-b border-white/12">
-              <div className="flex items-center justify-between border-b border-white/10 bg-[#060606] px-4 py-2 font-mono text-[9px] tracking-[0.22em] uppercase">
-                <span className="text-[#B8B8BE]">
-                  ROSELUXE // GENAI COMMERCIAL DRAFTS
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-white/10 bg-[#060606] px-4 py-2 font-mono text-[9px] tracking-[0.22em] uppercase">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="text-[#B8B8BE]">
+                    ROSELUXE // GENAI COMMERCIAL DRAFTS
+                  </span>
+                  <span className="text-[#7B7B82]">
+                    STITCHED, ENHANCED &amp; DIRECTED · ADOBE AFTER EFFECTS &amp; PREMIERE PRO 2027
+                  </span>
+                </div>
                 <span className="text-[#7B7B82]">
                   {String(genaiCommercials.length).padStart(2, '0')} CUTS
                 </span>
