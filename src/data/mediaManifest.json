@@ -739,5 +739,27 @@
       "w960": "/media/genai-roseluxe-03-960.webp",
       "w1600": "/media/genai-roseluxe-03-1600.webp"
     }
+  },
+  "collaborator-shrouded": {
+    "width": 864,
+    "height": 1152,
+    "aspectRatio": 0.75,
+    "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQBACdASoYACAAPtFYpU0oJSOiKA1RABoJaQAALnWhknbVKyCCg3lm39QnmAAA/vaCS9xe8aBjRoE1u5dzjZpZMctccqKV3qjRVlIrvpO9AAAA",
+    "sources": {
+      "w480": "/media/collaborator-shrouded-480.webp",
+      "w960": "/media/collaborator-shrouded-960.webp",
+      "w1600": "/media/collaborator-shrouded-1600.webp"
+    }
+  },
+  "collaborator-thalia": {
+    "width": 1728,
+    "height": 2304,
+    "aspectRatio": 0.75,
+    "lqip": "data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAACwBQCdASoYACAAPtFepU6oJSMiKAqpABoJaQAFEsbmWZSrBwwRju2S3Lt7h6LmE51Qati64gAA/rXIOrMRzXPaX2RZKRz4RbAb1Nl0o7skhgD55g1Y7f5Li3LLk3JQ+hrNMvlJbXGlssq1Jrsx49B1asfxA8pmvOZzVt8mTtvV0zaBriiEXQzs9y95aHPL7B1pyJjLYhB+Gcs6eZubLRso9OpB3XNZUs6ezwgeVS2/BWrAtz+lCctkD1NP87jQu+AP0S5PIFhgCAAA",
+    "sources": {
+      "w480": "/media/collaborator-thalia-480.webp",
+      "w960": "/media/collaborator-thalia-960.webp",
+      "w1600": "/media/collaborator-thalia-1600.webp"
+    }
   }
 }

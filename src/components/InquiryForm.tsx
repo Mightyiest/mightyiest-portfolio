@@ -10,11 +10,17 @@ const PROJECT_TYPES = [
   'COLLABORATION',
 ] as const;
 
-type ProjectType = (typeof PROJECT_TYPES)[number];
+export type ProjectType = (typeof PROJECT_TYPES)[number];
+
+export interface InquiryPrefill {
+  projectType: ProjectType;
+  briefStarter?: string;
+  token: number;
+}
 
 type SubmitStatus = 'idle' | 'submitting' | 'submitted';
 
-export const InquiryForm: React.FC = () => {
+export const InquiryForm: React.FC<{ prefill?: InquiryPrefill | null }> = ({ prefill }) => {
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [projectType, setProjectType] = useState<ProjectType>('3D & MOTION');
@@ -25,6 +31,7 @@ export const InquiryForm: React.FC = () => {
 
   const submittingRef = useRef(false);
   const fallbackTimerRef = useRef<number | null>(null);
+  const briefInputRef = useRef<HTMLTextAreaElement>(null);
 
   const { viewformUrl, formResponseUrl, fields } = CONTACT_FORM_CONFIG;
   const isConfigured = Boolean(
@@ -45,6 +52,19 @@ export const InquiryForm: React.FC = () => {
   useEffect(() => {
     return () => clearTimer();
   }, []);
+
+  useEffect(() => {
+    if (!prefill) return;
+    setProjectType(prefill.projectType);
+    setStatus((prev) => (prev === 'submitted' ? 'idle' : prev));
+    if (prefill.briefStarter) {
+      setMessage((prev) => (prev.trim().length === 0 ? prefill.briefStarter! : prev));
+    }
+    const focusTimer = window.setTimeout(() => {
+      briefInputRef.current?.focus({ preventScroll: true });
+    }, 450);
+    return () => window.clearTimeout(focusTimer);
+  }, [prefill?.token]);
 
   const finalizeSubmission = () => {
     clearTimer();
@@ -231,6 +251,7 @@ export const InquiryForm: React.FC = () => {
               PROJECT BRIEF
             </label>
             <textarea
+              ref={briefInputRef}
               id="inquiry-brief"
               required
               rows={4}

@@ -1,11 +1,14 @@
 import React from 'react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { PORTRAIT_MEDIA } from '../data/gallery';
+import { type Collaborator } from '../data/collaborators';
 import { useLenis } from '../hooks/useLenis';
 import { resolvePublicAsset } from '../utils/publicAsset';
-import { InquiryForm } from './InquiryForm';
+import { CollaboratorsBlock } from './CollaboratorsBlock';
+import { InquiryForm, type InquiryPrefill } from './InquiryForm';
 import { ScrollDisintegrationText } from './ScrollDisintegrationText';
 import { ScrollFocusBlock } from './ScrollFocusBlock';
+import { WatercolorImage } from './WatercolorImage';
 
 const RESUME_PDF_URL = resolvePublicAsset('/Neil-Albert-Germio-Resume-2026.pdf');
 
@@ -44,6 +47,17 @@ const CHRONOLOGY = [
 
 export const PracticeAndContact: React.FC = () => {
   const { scrollTo } = useLenis();
+  const [inquiryPrefill, setInquiryPrefill] = React.useState<InquiryPrefill | null>(null);
+  const [portraitHovered, setPortraitHovered] = React.useState(false);
+
+  const handleInquireCollaborator = (collaborator: Collaborator) => {
+    setInquiryPrefill({
+      projectType: 'COLLABORATION',
+      briefStarter: collaborator.inquiryStarter,
+      token: Date.now(),
+    });
+    scrollTo('#inquire', -12);
+  };
 
   return (
     <>
@@ -68,21 +82,34 @@ export const PracticeAndContact: React.FC = () => {
           {/* Centered Portrait & Bio */}
           <div className="mx-auto mt-10 flex max-w-2xl flex-col items-center text-center">
             <ScrollFocusBlock strength="liquid" className="group w-full max-w-[280px]">
-              <div className="corner-brackets border border-white/15 bg-black p-2 transition-colors duration-500 group-hover:border-white/40">
+              <div
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') setPortraitHovered(true);
+                }}
+                onPointerLeave={() => setPortraitHovered(false)}
+                className="corner-brackets border border-white/15 bg-black p-2 transition-colors duration-500 group-hover:border-white/40"
+              >
                 <div
                   className="overflow-hidden bg-[#050505]"
                   style={{ aspectRatio: String(PORTRAIT_MEDIA.aspectRatio || 0.75) }}
                 >
-                  <img
+                  <WatercolorImage
                     src={PORTRAIT_MEDIA.sources.w960}
                     srcSet={`${PORTRAIT_MEDIA.sources.w480} 480w, ${PORTRAIT_MEDIA.sources.w960} 960w, ${PORTRAIT_MEDIA.sources.w1600} 1600w`}
                     sizes="(max-width: 640px) 78vw, 280px"
                     width={PORTRAIT_MEDIA.width}
                     height={PORTRAIT_MEDIA.height}
                     alt="Neil Albert Germio — Studio Portrait"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
-                    className="h-full w-full object-cover grayscale contrast-[1.06] transition-[filter,transform] duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.02] group-hover:grayscale-0 group-hover:contrast-100"
+                    hovered={portraitHovered}
+                    bloomColorOnHover={true}
+                    restAmount={0.78}
+                    restFlow={0.72}
+                    restDirectionDeg={228}
+                    restDirectionStrength={0.74}
+                    className="h-full w-full"
+                    imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.02]"
                   />
                 </div>
               </div>
@@ -96,8 +123,8 @@ export const PracticeAndContact: React.FC = () => {
               strength="editorial"
               className="mx-auto mt-7 max-w-lg font-sans text-[17px] leading-[1.48] font-medium tracking-[0.01em] text-[#A6A6AB] md:text-[19px]"
             >
-              Neil Albert Germio is a Multimedia Artist and AI-Assisted Product Builder operating
-              under MIGHTIEST. Coming from 3D direction, graphic design, and motion editing rather
+              Neil Albert Germio is a Multimedia Artist, AI-Assisted Product Builder, and founder
+              of MIGHTIEST. Coming from 3D direction, graphic design, and motion editing rather
               than a traditional coding background, he uses AI-assisted workflows to turn concepts
               into working desktop utilities and web apps—when an idea is worth making, he designs
               it, directs it, and builds it.
@@ -143,6 +170,8 @@ export const PracticeAndContact: React.FC = () => {
               ))}
             </div>
           </div>
+
+          <CollaboratorsBlock onInquireCollaborator={handleInquireCollaborator} />
         </div>
       </section>
 
@@ -171,7 +200,7 @@ export const PracticeAndContact: React.FC = () => {
                 LEAVE YOUR BRIEF &amp; HANDLE — NEIL WILL REACH OUT DIRECTLY
               </p>
 
-              <InquiryForm />
+              <InquiryForm prefill={inquiryPrefill} />
 
               <div className="flex flex-wrap items-center justify-center gap-4 pt-1 font-mono text-[10px] tracking-[0.2em] text-[#8E8E93] uppercase sm:gap-6">
                 <a
