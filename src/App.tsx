@@ -3,6 +3,10 @@ import { CURATED_PLATES, getStackById, type SeriesCategory } from './data/galler
 import { SOFTWARE_PROJECTS, getSoftwareProjectById } from './data/softwareProjects';
 import { MOTION_REELS, getReelById } from './data/reels';
 import { LenisProvider, useLenis } from './hooks/useLenis';
+import {
+  FloatingPreviewProvider,
+  useFloatingPreview,
+} from './context/FloatingPreviewContext';
 import { useHashPlate } from './hooks/useHashPlate';
 import { Preloader } from './components/Preloader';
 import { DisintegrationFilterDefs } from './components/DisintegrationFilterDefs';
@@ -46,6 +50,7 @@ const SECTION_LABELS: Record<string, string> = {
 
 const PortfolioShell: React.FC = () => {
   const { reducedMotion } = useLenis();
+  const { clearPreview } = useFloatingPreview();
   const { activePlateId, setActivePlateId } = useHashPlate();
 
   const [splashKey, setSplashKey] = useState(0);
@@ -102,6 +107,23 @@ const PortfolioShell: React.FC = () => {
       setLightboxMounted(true);
     }
   }, [activePlateId]);
+
+  useEffect(() => {
+    if (
+      activePlateId ||
+      activeProjectId ||
+      activeReelId ||
+      activeInteractiveDemo
+    ) {
+      clearPreview();
+    }
+  }, [
+    activePlateId,
+    activeProjectId,
+    activeReelId,
+    activeInteractiveDemo,
+    clearPreview,
+  ]);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -309,7 +331,9 @@ const PortfolioShell: React.FC = () => {
 export function App() {
   return (
     <LenisProvider>
-      <PortfolioShell />
+      <FloatingPreviewProvider>
+        <PortfolioShell />
+      </FloatingPreviewProvider>
     </LenisProvider>
   );
 }

@@ -1,4 +1,6 @@
 import { getMediaAsset, type MediaAsset } from './gallery';
+import { resolvePublicAsset } from '../utils/publicAsset';
+import type { VideoPreviewPayload } from '../context/FloatingPreviewContext';
 
 export type ReelCategory =
   | 'AUTOMOTIVE 3D'
@@ -19,6 +21,7 @@ export interface MotionReel {
   embedUrl?: string;
   externalUrl?: string;
   poster?: MediaAsset;
+  previewVideoUrl?: string;
   description: string;
   tools: string[];
   circa: string;
@@ -35,6 +38,7 @@ export const MOTION_REELS: MotionReel[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube.com/embed/tTRykCs0nnQ?rel=0',
     externalUrl: 'https://youtu.be/tTRykCs0nnQ',
+    previewVideoUrl: resolvePublicAsset('/media/reel-previews/reel-ferrari-599.mp4'),
     poster: getMediaAsset('ferrari-599-hero'),
     description:
       'Full-length dark studio Cycles showcase tracing rim-lit coachwork reflections, caliper macro passes, and multi-pass compositing.',
@@ -51,6 +55,7 @@ export const MOTION_REELS: MotionReel[] = [
     sourceType: 'youtube',
     embedUrl: 'https://www.youtube.com/embed/9Vu8l8hcTHY?rel=0',
     externalUrl: 'https://youtu.be/9Vu8l8hcTHY',
+    previewVideoUrl: resolvePublicAsset('/media/reel-previews/reel-truehour-demo.mp4'),
     poster: getMediaAsset('software-truehour'),
     description:
       'Live walkthrough of TrueHour capturing active desktop windows, resolving OS application icons, and generating client-ready HTML/PDF invoices.',
@@ -415,4 +420,26 @@ export const MOTION_REELS: MotionReel[] = [
 export function getReelById(id: string | null): MotionReel | null {
   if (!id) return null;
   return MOTION_REELS.find((reel) => reel.id === id) ?? null;
+}
+
+export function buildReelPreviewPayload(reel: MotionReel): VideoPreviewPayload | null {
+  if (reel.sourceType === 'slot') return null;
+
+  const videoUrl =
+    reel.previewVideoUrl ??
+    (reel.sourceType === 'gdrive'
+      ? resolvePublicAsset(`/media/reel-previews/${reel.id}.mp4`)
+      : undefined);
+
+  if (!videoUrl) return null;
+
+  return {
+    kind: 'video',
+    id: `video-${reel.id}`,
+    code: reel.code,
+    title: reel.title,
+    aspect: reel.aspect,
+    videoUrl,
+    posterUrl: reel.poster?.sources.w480 ?? reel.poster?.sources.w960,
+  };
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Layers, Play } from 'lucide-react';
-import type { MotionReel } from '../data/reels';
+import { buildReelPreviewPayload, type MotionReel } from '../data/reels';
+import { useFloatingPreview } from '../context/FloatingPreviewContext';
 import { useLenis } from '../hooks/useLenis';
 import { buildPlateSrcSet } from '../utils/plateMedia';
 import { ScrollFocusBlock } from './ScrollFocusBlock';
@@ -36,11 +37,27 @@ const ReelCell: React.FC<{
   sizes = '(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 320px',
 }) => {
   const isSlot = reel.sourceType === 'slot' || !reel.poster;
+  const { showPreview, movePreview, hidePreview, clearPreview } = useFloatingPreview();
+  const videoPreview = buildReelPreviewPayload(reel);
 
   return (
     <button
       type="button"
-      onClick={() => onOpenReel?.(reel.id)}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse' || !videoPreview) return;
+        showPreview(videoPreview, e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse' || !videoPreview) return;
+        movePreview(e.clientX, e.clientY);
+      }}
+      onPointerLeave={() => {
+        if (videoPreview) hidePreview(videoPreview.id);
+      }}
+      onClick={() => {
+        clearPreview();
+        onOpenReel?.(reel.id);
+      }}
       data-cursor="PLAY"
       className={`group relative flex w-full flex-col justify-between bg-black p-3 text-left transition-colors hover:bg-[#080808] focus:outline-none ${className}`}
     >
@@ -101,12 +118,24 @@ const ReviveGenAiSeriesCard: React.FC<{
   onOpenReel?: (reelId: string) => void;
 }> = ({ episodes, onOpenReel }) => {
   const { reducedMotion } = useLenis();
+  const { showPreview, movePreview, hidePreview, clearPreview } = useFloatingPreview();
   const [activeIdx, setActiveIdx] = useState(0);
   const [hovered, setHovered] = useState(false);
 
   const safeIdx = Math.min(activeIdx, Math.max(0, episodes.length - 1));
   const activeEpisode = episodes[safeIdx] ?? episodes[0];
   if (!activeEpisode) return null;
+
+  const hoverEpisode = (episode: MotionReel, e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const payload = buildReelPreviewPayload(episode);
+    if (payload) showPreview(payload, e.clientX, e.clientY);
+  };
+
+  const openEpisode = (episodeId: string) => {
+    clearPreview();
+    onOpenReel?.(episodeId);
+  };
 
   const rearEpisodes = [1, 2]
     .filter((offset) => episodes.length > offset)
@@ -153,7 +182,12 @@ const ReviveGenAiSeriesCard: React.FC<{
                     key={episode.id}
                     type="button"
                     tabIndex={hovered ? 0 : -1}
-                    onClick={() => onOpenReel?.(episode.id)}
+                    onPointerEnter={(e) => hoverEpisode(episode, e)}
+                    onPointerMove={(e) => {
+                      if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                    }}
+                    onPointerLeave={() => hidePreview()}
+                    onClick={() => openEpisode(episode.id)}
                     data-cursor="PLAY"
                     aria-label={`Play ${episode.title}`}
                     className={`absolute inset-0 overflow-hidden border border-white/20 bg-[#070707] shadow-[0_12px_30px_rgba(0,0,0,0.85)] transition-[transform,opacity,border-color] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none ${fanClass}`}
@@ -175,7 +209,12 @@ const ReviveGenAiSeriesCard: React.FC<{
 
               <button
                 type="button"
-                onClick={() => onOpenReel?.(activeEpisode.id)}
+                onPointerEnter={(e) => hoverEpisode(activeEpisode, e)}
+                onPointerMove={(e) => {
+                  if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                }}
+                onPointerLeave={() => hidePreview()}
+                onClick={() => openEpisode(activeEpisode.id)}
                 data-cursor="PLAY"
                 aria-label={`Play Episode ${safeIdx + 1}: ${activeEpisode.title}`}
                 className={`absolute inset-0 z-10 block h-full w-full overflow-hidden border bg-[#050505] text-left transition-colors duration-500 focus:outline-none ${
@@ -234,7 +273,15 @@ const ReviveGenAiSeriesCard: React.FC<{
                         type="button"
                         onMouseEnter={() => setActiveIdx(idx)}
                         onFocus={() => setActiveIdx(idx)}
-                        onClick={() => onOpenReel?.(episode.id)}
+                        onPointerEnter={(e) => {
+                          setActiveIdx(idx);
+                          hoverEpisode(episode, e);
+                        }}
+                        onPointerMove={(e) => {
+                          if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                        }}
+                        onPointerLeave={() => hidePreview()}
+                        onClick={() => openEpisode(episode.id)}
                         data-cursor="PLAY"
                         aria-label={`Select Episode ${idx + 1}: ${episode.title}`}
                         className="group/tick py-2 focus:outline-none"
@@ -281,7 +328,15 @@ const ReviveGenAiSeriesCard: React.FC<{
                   type="button"
                   onMouseEnter={() => setActiveIdx(idx)}
                   onFocus={() => setActiveIdx(idx)}
-                  onClick={() => onOpenReel?.(episode.id)}
+                  onPointerEnter={(e) => {
+                    setActiveIdx(idx);
+                    hoverEpisode(episode, e);
+                  }}
+                  onPointerMove={(e) => {
+                    if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                  }}
+                  onPointerLeave={() => hidePreview()}
+                  onClick={() => openEpisode(episode.id)}
                   data-cursor="PLAY"
                   className={`group/ep flex w-full items-center justify-between gap-3 px-2.5 py-2.5 text-left transition-colors focus:outline-none ${
                     isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
@@ -327,7 +382,12 @@ const ReviveGenAiSeriesCard: React.FC<{
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => onOpenReel?.(activeEpisode.id)}
+              onPointerEnter={(e) => hoverEpisode(activeEpisode, e)}
+              onPointerMove={(e) => {
+                if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+              }}
+              onPointerLeave={() => hidePreview()}
+              onClick={() => openEpisode(activeEpisode.id)}
               data-cursor="PLAY"
               className="inline-flex items-center gap-2 border border-white/30 bg-white px-4 py-2 font-mono text-[10px] tracking-[0.22em] text-black uppercase transition-colors hover:bg-transparent hover:text-white"
             >
@@ -349,6 +409,7 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
   reels,
   onOpenReel,
 }) => {
+  const { showPreview, movePreview, hidePreview, clearPreview } = useFloatingPreview();
   const archiveReels = reels.filter((r) => r.category !== 'SOFTWARE DEMO');
   if (archiveReels.length === 0) return null;
 
@@ -445,11 +506,27 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
             strength="liquid"
             className="grid grid-cols-1 border-b border-white/12 lg:grid-cols-12"
           >
-            {leadKeynote && (
+            {leadKeynote && (() => {
+              const keynotePreview = buildReelPreviewPayload(leadKeynote);
+              return (
               <div className="border-b border-white/12 lg:col-span-7 lg:border-r lg:border-b-0">
                 <button
                   type="button"
-                  onClick={() => onOpenReel?.(leadKeynote.id)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse' || !keynotePreview) return;
+                    showPreview(keynotePreview, e.clientX, e.clientY);
+                  }}
+                  onPointerMove={(e) => {
+                    if (e.pointerType !== 'mouse' || !keynotePreview) return;
+                    movePreview(e.clientX, e.clientY);
+                  }}
+                  onPointerLeave={() => {
+                    if (keynotePreview) hidePreview(keynotePreview.id);
+                  }}
+                  onClick={() => {
+                    clearPreview();
+                    onOpenReel?.(leadKeynote.id);
+                  }}
                   data-cursor="PLAY"
                   className="group relative flex h-full w-full flex-col justify-between bg-black p-4 text-left transition-colors hover:bg-[#080808] focus:outline-none sm:p-5"
                 >
@@ -489,7 +566,8 @@ export const GalleryReelsStrip: React.FC<GalleryReelsStripProps> = ({
                   </div>
                 </button>
               </div>
-            )}
+              );
+            })()}
 
             <div className="flex flex-col justify-between bg-black p-5 sm:p-6 lg:col-span-5">
               <div>

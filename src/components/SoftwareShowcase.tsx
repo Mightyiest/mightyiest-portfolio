@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ArrowUpRight, FileText, Play } from 'lucide-react';
 import type { SoftwareProject } from '../data/softwareProjects';
+import { buildReelPreviewPayload, getReelById } from '../data/reels';
+import { useFloatingPreview } from '../context/FloatingPreviewContext';
 import { AutoCaptionPreview } from './AutoCaptionPreview';
 import { ScrollDisintegrationText } from './ScrollDisintegrationText';
 import { ScrollFocusBlock } from './ScrollFocusBlock';
@@ -27,6 +29,29 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
   onOpenReel,
   onOpenInteractiveDemo,
 }) => {
+  const { showPreview, movePreview, hidePreview, clearPreview } = useFloatingPreview();
+
+  // Preload webpage/GitHub preview plates on desktop fine-pointer devices
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!window.matchMedia('(pointer: fine)').matches || window.innerWidth < 768) return;
+    const preloaded: HTMLImageElement[] = [];
+    for (const proj of projects) {
+      for (const payload of [proj.webPreview, proj.githubPreview]) {
+        if (!payload) continue;
+        for (const slide of payload.slides) {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = slide.imageUrl;
+          preloaded.push(img);
+        }
+      }
+    }
+    return () => {
+      preloaded.length = 0;
+    };
+  }, [projects]);
+
   return (
     <section
       id="engineering"
@@ -115,13 +140,28 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
               );
             }
 
+            const primaryPreview = project.webPreview ?? project.githubPreview;
+
             return (
               <ScrollFocusBlock
                 key={project.id}
                 strength="liquid"
                 className={spanClass}
               >
-                <article className="group relative flex h-full flex-col border border-white/10 bg-[#050505] transition-colors duration-500 hover:border-white/25">
+                <article
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse' || !primaryPreview) return;
+                    showPreview(primaryPreview, e.clientX, e.clientY);
+                  }}
+                  onPointerMove={(e) => {
+                    if (e.pointerType !== 'mouse' || !primaryPreview) return;
+                    movePreview(e.clientX, e.clientY);
+                  }}
+                  onPointerLeave={() => {
+                    hidePreview();
+                  }}
+                  className="group relative flex h-full flex-col border border-white/10 bg-[#050505] transition-colors duration-500 hover:border-white/25"
+                >
                 {/* Top Archival Folio Bar */}
                 <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#070707] px-4 py-2 font-mono text-[9px] tracking-[0.22em] uppercase">
                   <span className="text-[#D4D4D8] tabular-nums">
@@ -212,7 +252,19 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
                   <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
                     <button
                       type="button"
-                      onClick={() => onOpenCase(project.id)}
+                      onPointerEnter={(e) => {
+                        e.stopPropagation();
+                        hidePreview();
+                      }}
+                      onPointerLeave={(e) => {
+                        if (e.pointerType === 'mouse' && primaryPreview) {
+                          showPreview(primaryPreview, e.clientX, e.clientY);
+                        }
+                      }}
+                      onClick={() => {
+                        clearPreview();
+                        onOpenCase(project.id);
+                      }}
                       data-cursor="README"
                       className="inline-flex items-center gap-1.5 border border-white/30 bg-black px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-white uppercase transition-colors hover:bg-white hover:text-black"
                     >
@@ -225,6 +277,15 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
                         href={project.liveUrl}
                         target="_blank"
                         rel="noreferrer"
+                        onPointerEnter={(e) => {
+                          e.stopPropagation();
+                          if (e.pointerType === 'mouse' && project.webPreview) {
+                            showPreview(project.webPreview, e.clientX, e.clientY);
+                          }
+                        }}
+                        onPointerMove={(e) => {
+                          if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                        }}
                         data-cursor="LIVE"
                         className="inline-flex items-center gap-1.5 border border-white/15 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-[#D4D4D8] uppercase transition-colors hover:border-white/45 hover:text-white"
                       >
@@ -238,6 +299,20 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
                         href={project.githubUrl}
                         target="_blank"
                         rel="noreferrer"
+                        onPointerEnter={(e) => {
+                          e.stopPropagation();
+                          if (e.pointerType === 'mouse' && project.githubPreview) {
+                            showPreview(project.githubPreview, e.clientX, e.clientY);
+                          }
+                        }}
+                        onPointerMove={(e) => {
+                          if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                        }}
+                        onPointerLeave={(e) => {
+                          if (e.pointerType === 'mouse' && primaryPreview) {
+                            showPreview(primaryPreview, e.clientX, e.clientY);
+                          }
+                        }}
                         data-cursor="VIEW"
                         className="inline-flex items-center gap-1.5 border border-white/15 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-[#A6A6AB] uppercase transition-colors hover:border-white/45 hover:text-white"
                       >
@@ -247,36 +322,92 @@ export const SoftwareShowcase: React.FC<SoftwareShowcaseProps> = ({
                     )}
 
                     {project.demoReels
-                      ? project.demoReels.map((demo) => (
-                          <button
-                            key={demo.reelId}
-                            type="button"
-                            onClick={() => onOpenReel(demo.reelId)}
-                            data-cursor="PLAY"
-                            className="inline-flex items-center gap-1.5 border border-white/20 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
-                          >
-                            <Play className="h-3 w-3 fill-current" />
-                            <span>{demo.label}</span>
-                          </button>
-                        ))
-                      : project.reelId && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenReel(project.reelId!)}
-                            data-cursor="PLAY"
-                            className="inline-flex items-center gap-1.5 border border-white/20 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
-                          >
-                            <Play className="h-3 w-3 fill-current" />
-                            <span>WATCH DEMO</span>
-                          </button>
-                        )}
+                      ? project.demoReels.map((demo) => {
+                          const targetReel = getReelById(demo.reelId);
+                          const videoPreview = targetReel
+                            ? buildReelPreviewPayload(targetReel)
+                            : null;
+                          return (
+                            <button
+                              key={demo.reelId}
+                              type="button"
+                              onPointerEnter={(e) => {
+                                e.stopPropagation();
+                                if (e.pointerType === 'mouse' && videoPreview) {
+                                  showPreview(videoPreview, e.clientX, e.clientY);
+                                }
+                              }}
+                              onPointerMove={(e) => {
+                                if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                              }}
+                              onPointerLeave={(e) => {
+                                if (e.pointerType === 'mouse' && primaryPreview) {
+                                  showPreview(primaryPreview, e.clientX, e.clientY);
+                                }
+                              }}
+                              onClick={() => {
+                                clearPreview();
+                                onOpenReel(demo.reelId);
+                              }}
+                              data-cursor="PLAY"
+                              className="inline-flex items-center gap-1.5 border border-white/20 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
+                            >
+                              <Play className="h-3 w-3 fill-current" />
+                              <span>{demo.label}</span>
+                            </button>
+                          );
+                        })
+                      : project.reelId && (() => {
+                          const targetReel = getReelById(project.reelId);
+                          const videoPreview = targetReel
+                            ? buildReelPreviewPayload(targetReel)
+                            : null;
+                          return (
+                            <button
+                              type="button"
+                              onPointerEnter={(e) => {
+                                e.stopPropagation();
+                                if (e.pointerType === 'mouse' && videoPreview) {
+                                  showPreview(videoPreview, e.clientX, e.clientY);
+                                }
+                              }}
+                              onPointerMove={(e) => {
+                                if (e.pointerType === 'mouse') movePreview(e.clientX, e.clientY);
+                              }}
+                              onPointerLeave={(e) => {
+                                if (e.pointerType === 'mouse' && primaryPreview) {
+                                  showPreview(primaryPreview, e.clientX, e.clientY);
+                                }
+                              }}
+                              onClick={() => {
+                                clearPreview();
+                                onOpenReel(project.reelId!);
+                              }}
+                              data-cursor="PLAY"
+                              className="inline-flex items-center gap-1.5 border border-white/20 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
+                            >
+                              <Play className="h-3 w-3 fill-current" />
+                              <span>WATCH DEMO</span>
+                            </button>
+                          );
+                        })()}
 
                     {project.interactiveDemoId && (
                       <button
                         type="button"
-                        onClick={() =>
-                          onOpenInteractiveDemo(project.interactiveDemoId!)
-                        }
+                        onPointerEnter={(e) => {
+                          e.stopPropagation();
+                          hidePreview();
+                        }}
+                        onPointerLeave={(e) => {
+                          if (e.pointerType === 'mouse' && primaryPreview) {
+                            showPreview(primaryPreview, e.clientX, e.clientY);
+                          }
+                        }}
+                        onClick={() => {
+                          clearPreview();
+                          onOpenInteractiveDemo(project.interactiveDemoId!);
+                        }}
                         data-cursor="TRY"
                         className="inline-flex items-center gap-1.5 border border-white/30 bg-[#080808] px-3.5 py-2 font-mono text-[10px] tracking-[0.2em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
                       >

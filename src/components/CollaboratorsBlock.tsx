@@ -1,11 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import {
   COLLABORATORS,
   type Collaborator,
   type CollaboratorPortfolioPreview,
 } from '../data/collaborators';
-import { PortfolioHoverPreview } from './PortfolioHoverPreview';
+import {
+  useFloatingPreview,
+  type WebPreviewPayload,
+} from '../context/FloatingPreviewContext';
 import { ScrollFocusBlock } from './ScrollFocusBlock';
 import { WatercolorImage } from './WatercolorImage';
 
@@ -13,13 +16,24 @@ interface CollaboratorsBlockProps {
   onInquireCollaborator: (collaborator: Collaborator) => void;
 }
 
+function toWebPayload(
+  member: Collaborator,
+  preview: CollaboratorPortfolioPreview
+): WebPreviewPayload {
+  return {
+    kind: 'web',
+    id: `collab-${member.id}`,
+    domainLabel: preview.domainLabel,
+    slides: preview.slides,
+    footerHint: 'CLICK TO VISIT ↗',
+  };
+}
+
 export const CollaboratorsBlock: React.FC<CollaboratorsBlockProps> = ({
   onInquireCollaborator,
 }) => {
   const isSingle = COLLABORATORS.length === 1;
-  const pointerRef = useRef<{ x: number; y: number }>({ x: -500, y: -500 });
-  const [activePreview, setActivePreview] = useState<CollaboratorPortfolioPreview | null>(null);
-  const [previewSuppressed, setPreviewSuppressed] = useState(false);
+  const { showPreview, movePreview, hidePreview } = useFloatingPreview();
   const [hoveredMemberId, setHoveredMemberId] = useState<string | null>(null);
 
   // Preload portfolio preview plates on desktop fine-pointer devices
@@ -48,20 +62,23 @@ export const CollaboratorsBlock: React.FC<CollaboratorsBlockProps> = ({
     if (e.pointerType !== 'mouse') return;
     setHoveredMemberId(member.id);
     if (!member.portfolioPreview) return;
-    pointerRef.current = { x: e.clientX, y: e.clientY };
-    setPreviewSuppressed(false);
-    setActivePreview(member.portfolioPreview);
+    showPreview(
+      toWebPayload(member, member.portfolioPreview),
+      e.clientX,
+      e.clientY
+    );
   };
 
   const handleCardMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
-    pointerRef.current = { x: e.clientX, y: e.clientY };
+    movePreview(e.clientX, e.clientY);
   };
 
-  const handleCardLeave = () => {
+  const handleCardLeave = (member: Collaborator) => {
     setHoveredMemberId(null);
-    setActivePreview(null);
-    setPreviewSuppressed(false);
+    if (member.portfolioPreview) {
+      hidePreview(`collab-${member.id}`);
+    }
   };
 
   const countLabel = `${String(COLLABORATORS.length).padStart(2, '0')} ${
@@ -99,7 +116,7 @@ export const CollaboratorsBlock: React.FC<CollaboratorsBlockProps> = ({
                 data-cursor={hasPreview ? 'PREVIEW' : undefined}
                 onPointerEnter={(e) => handleCardEnter(e, member)}
                 onPointerMove={handleCardMove}
-                onPointerLeave={handleCardLeave}
+                onPointerLeave={() => handleCardLeave(member)}
                 className={`group rounded-none border border-white/15 bg-black p-5 transition-colors duration-500 hover:border-white/35 sm:p-7 ${
                   isSingle
                     ? 'grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center md:gap-8'
@@ -183,11 +200,23 @@ export const CollaboratorsBlock: React.FC<CollaboratorsBlockProps> = ({
 
                     <button
                       type="button"
-                      onPointerEnter={() => setPreviewSuppressed(true)}
-                      onPointerLeave={() => setPreviewSuppressed(false)}
+                      onPointerEnter={(e) => {
+                        e.stopPropagation();
+                        if (member.portfolioPreview) {
+                          hidePreview(`collab-${member.id}`);
+                        }
+                      }}
+                      onPointerLeave={(e) => {
+                        if (e.pointerType === 'mouse' && member.portfolioPreview) {
+                          showPreview(
+                            toWebPayload(member, member.portfolioPreview),
+                            e.clientX,
+                            e.clientY
+                          );
+                        }
+                      }}
                       onClick={() => {
-                        setActivePreview(null);
-                        setPreviewSuppressed(false);
+                        hidePreview();
                         onInquireCollaborator(member);
                       }}
                       data-cursor="INQUIRE"
@@ -216,12 +245,6 @@ export const CollaboratorsBlock: React.FC<CollaboratorsBlockProps> = ({
           );
         })}
       </div>
-
-      <PortfolioHoverPreview
-        preview={activePreview}
-        visible={Boolean(activePreview) && !previewSuppressed}
-        pointerRef={pointerRef}
-      />
     </div>
   );
 };

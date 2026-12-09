@@ -1,4 +1,6 @@
 import { getMediaAsset, type MediaAsset } from './gallery';
+import { resolvePublicAsset } from '../utils/publicAsset';
+import type { WebPreviewPayload } from '../context/FloatingPreviewContext';
 
 export interface SoftwareProject {
   id: string;
@@ -22,6 +24,8 @@ export interface SoftwareProject {
   reelId?: string;
   demoReels?: { reelId: string; label: string }[];
   interactiveDemoId?: 'daily-wisdom';
+  webPreview?: WebPreviewPayload;
+  githubPreview?: WebPreviewPayload;
 }
 
 export const SOFTWARE_PROJECTS: SoftwareProject[] = [
@@ -62,6 +66,35 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     media: getMediaAsset('software-lumina'),
     liveUrl: 'https://quiet-meadow-4827.netlify.app/',
     liveLabel: 'LIVE DEMO',
+    webPreview: {
+      kind: 'web',
+      id: 'lumina-web',
+      domainLabel: 'QUIET-MEADOW-4827.NETLIFY.APP',
+      footerHint: 'OPEN LIVE DEMO ↗',
+      slides: [
+        {
+          hash: '#hero',
+          label: '#HERO',
+          imageUrl: resolvePublicAsset('/media/previews/preview-lumina-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'Lumina Dental Studio — Hero preview',
+        },
+        {
+          hash: '#services',
+          label: '#SERVICES',
+          imageUrl: resolvePublicAsset('/media/previews/preview-lumina-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'Lumina Dental Studio — Smile transformations and slider',
+        },
+        {
+          hash: '#booking',
+          label: '#BOOKING',
+          imageUrl: resolvePublicAsset('/media/previews/preview-lumina-3.webp'),
+          aspectRatio: 1.6,
+          alt: 'Lumina Dental Studio — Cost estimator and booking',
+        },
+      ],
+    },
   },
   {
     id: 'autocaption-studio',
@@ -96,6 +129,28 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
       { reelId: 'reel-autocaption-saas', label: 'SAAS LAUNCH' },
       { reelId: 'reel-autocaption-motion', label: 'WORDS IN MOTION' },
     ],
+    githubPreview: {
+      kind: 'web',
+      id: 'autocaption-github',
+      domainLabel: 'GITHUB.COM/MIGHTIEST/AUTOCAPTION',
+      footerHint: 'VIEW ON GITHUB ↗',
+      slides: [
+        {
+          hash: '#repo',
+          label: '#REPO',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-autocaption-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'AutoCaption GitHub repository file tree',
+        },
+        {
+          hash: '#readme',
+          label: '#README',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-autocaption-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'AutoCaption GitHub README documentation',
+        },
+      ],
+    },
   },
   {
     id: 'truehour',
@@ -127,6 +182,57 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     liveUrl: 'https://mightyiest.github.io/TrueHour/',
     githubUrl: 'https://github.com/Mightyiest/TrueHour',
     reelId: 'reel-truehour-demo',
+    webPreview: {
+      kind: 'web',
+      id: 'truehour-web',
+      domainLabel: 'MIGHTIEST.GITHUB.IO/TRUEHOUR',
+      footerHint: 'OPEN LIVE SITE ↗',
+      slides: [
+        {
+          hash: '#overview',
+          label: '#OVERVIEW',
+          imageUrl: resolvePublicAsset('/media/previews/preview-truehour-live-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'TrueHour website — Overview & app simulation',
+        },
+        {
+          hash: '#features',
+          label: '#FEATURES',
+          imageUrl: resolvePublicAsset('/media/previews/preview-truehour-live-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'TrueHour website — Features & local activity ledger',
+        },
+        {
+          hash: '#billing',
+          label: '#BILLING',
+          imageUrl: resolvePublicAsset('/media/previews/preview-truehour-live-3.webp'),
+          aspectRatio: 1.6,
+          alt: 'TrueHour website — Setup & automated billing',
+        },
+      ],
+    },
+    githubPreview: {
+      kind: 'web',
+      id: 'truehour-github',
+      domainLabel: 'GITHUB.COM/MIGHTIEST/TRUEHOUR',
+      footerHint: 'VIEW ON GITHUB ↗',
+      slides: [
+        {
+          hash: '#repo',
+          label: '#REPO',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-truehour-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'TrueHour GitHub repository file tree',
+        },
+        {
+          hash: '#readme',
+          label: '#README',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-truehour-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'TrueHour GitHub README documentation',
+        },
+      ],
+    },
   },
   {
     id: 'taptap',
@@ -158,6 +264,57 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     media: getMediaAsset('software-taptap'),
     liveUrl: 'https://mightyiest.github.io/taptap/',
     githubUrl: 'https://github.com/Mightyiest/taptap',
+    webPreview: {
+      kind: 'web',
+      id: 'taptap-web',
+      domainLabel: 'MIGHTIEST.GITHUB.IO/TAPTAP',
+      footerHint: 'OPEN LIVE SITE ↗',
+      slides: [
+        {
+          hash: '#overview',
+          label: '#OVERVIEW',
+          imageUrl: resolvePublicAsset('/media/previews/preview-taptap-live-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'TapTap website — Overview',
+        },
+        {
+          hash: '#soundstage',
+          label: '#SOUNDSTAGE',
+          imageUrl: resolvePublicAsset('/media/previews/preview-taptap-live-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'TapTap website — Interactive spatial soundstage',
+        },
+        {
+          hash: '#download',
+          label: '#DOWNLOAD',
+          imageUrl: resolvePublicAsset('/media/previews/preview-taptap-live-3.webp'),
+          aspectRatio: 1.6,
+          alt: 'TapTap website — Download & technical specs',
+        },
+      ],
+    },
+    githubPreview: {
+      kind: 'web',
+      id: 'taptap-github',
+      domainLabel: 'GITHUB.COM/MIGHTIEST/TAPTAP',
+      footerHint: 'VIEW ON GITHUB ↗',
+      slides: [
+        {
+          hash: '#repo',
+          label: '#REPO',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-taptap-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'TapTap GitHub repository file tree',
+        },
+        {
+          hash: '#readme',
+          label: '#README',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-taptap-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'TapTap GitHub README documentation',
+        },
+      ],
+    },
   },
   {
     id: 'vs-theme-maker',
@@ -187,6 +344,28 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     previewKind: 'image',
     media: getMediaAsset('software-vs-theme'),
     githubUrl: 'https://github.com/Mightyiest/VS-Markdown-Theme-Maker',
+    githubPreview: {
+      kind: 'web',
+      id: 'vstheme-github',
+      domainLabel: 'GITHUB.COM/MIGHTIEST/VS-MARKDOWN-THEME-MAKER',
+      footerHint: 'VIEW ON GITHUB ↗',
+      slides: [
+        {
+          hash: '#repo',
+          label: '#REPO',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-vstheme-1.webp'),
+          aspectRatio: 1.6,
+          alt: 'VS MD Theme Maker GitHub repository file tree',
+        },
+        {
+          hash: '#readme',
+          label: '#README',
+          imageUrl: resolvePublicAsset('/media/previews/preview-gh-vstheme-2.webp'),
+          aspectRatio: 1.6,
+          alt: 'VS MD Theme Maker GitHub README preview gallery',
+        },
+      ],
+    },
   },
   {
     id: 'daily-wisdom-wallpaper',
@@ -218,6 +397,28 @@ export const SOFTWARE_PROJECTS: SoftwareProject[] = [
     liveUrl: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3644872633',
     liveLabel: 'STEAM WORKSHOP',
     interactiveDemoId: 'daily-wisdom',
+    webPreview: {
+      kind: 'web',
+      id: 'daily-wisdom-steam',
+      domainLabel: 'STEAMCOMMUNITY.COM // WORKSHOP',
+      footerHint: 'OPEN STEAM WORKSHOP ↗',
+      slides: [
+        {
+          hash: '#workshop',
+          label: '#WORKSHOP',
+          imageUrl: resolvePublicAsset('/media/previews/preview-daily-wisdom-1.webp'),
+          aspectRatio: 1.0487,
+          alt: 'Daily Wisdom & Verses — Steam Workshop listing',
+        },
+        {
+          hash: '#details',
+          label: '#DETAILS',
+          imageUrl: resolvePublicAsset('/media/previews/preview-daily-wisdom-2.webp'),
+          aspectRatio: 1.0487,
+          alt: 'Daily Wisdom & Verses — Changelog & workshop details',
+        },
+      ],
+    },
   },
 ];
 
